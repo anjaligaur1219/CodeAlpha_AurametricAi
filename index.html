@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraMetrics AI - Advanced Data Visualization Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; transition: background-color 0.3s, color 0.3s; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col justify-between dark:bg-slate-950 dark:text-slate-100 light:bg-slate-50 light:text-slate-900 transition-colors duration-300">
+
+    <header class="bg-white/80 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800 px-6 py-4 flex justify-between items-center shadow-sm backdrop-blur-md sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+            <div class="bg-gradient-to-tr from-blue-600 to-cyan-600 text-white p-2.5 rounded-xl shadow-lg shadow-blue-500/20">
+                <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-blue-600 to-cyan-600 dark:from-blue-400 dark:to-cyan-400 bg-clip-text text-transparent">AuraMetrics AI</h1>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 font-medium tracking-wider uppercase">CodeAlpha Task 3 Analytics Hub</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-4">
+            <span class="text-xs bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 font-semibold px-3 py-1 rounded-full flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 bg-blue-500 rounded-full animate-ping"></span> Engine: Active
+            </span>
+            <button id="theme-toggle" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+                <i data-lucide="moon" id="theme-icon" class="w-5 h-5 text-indigo-600 dark:text-amber-400"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto p-4 md:p-8 flex-grow grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <div class="lg:col-span-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col justify-between shadow-md">
+            <div>
+                <div class="flex items-center gap-2 mb-6 border-b border-slate-100 dark:border-slate-800 pb-3">
+                    <i data-lucide="database" class="w-5 h-5 text-blue-600"></i>
+                    <h2 class="text-lg font-bold">Data Ingestion</h2>
+                </div>
+
+                <div class="mb-5">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Select Target Matrix</label>
+                    <select id="dataset-select" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl p-3 outline-none text-sm font-medium focus:ring-2 focus:ring-blue-500 text-slate-800 dark:text-slate-100">
+                        <option value="q3-sales">Corporate Q3 Revenue Streams</option>
+                        <option value="user-growth">SaaS Active Platform Users</option>
+                        <option value="conversion">Conversion Funnel Drop-offs</option>
+                    </select>
+                </div>
+
+                <div class="mb-5">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Chart Render Layout</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="border-2 border-blue-500 bg-blue-50/50 dark:bg-blue-500/10 p-3 rounded-xl cursor-pointer flex flex-col gap-1 items-start relative overflow-hidden" id="bar-label">
+                            <input type="radio" name="chart-type" value="bar" checked class="absolute right-3 top-3 accent-blue-600">
+                            <span class="text-sm font-bold">Bar Chart</span>
+                            <span class="text-[10px] text-slate-500">Discrete Values</span>
+                        </label>
+                        <label class="border border-slate-200 dark:border-slate-800 p-3 rounded-xl cursor-pointer flex flex-col gap-1 items-start relative overflow-hidden" id="line-label">
+                            <input type="radio" name="chart-type" value="line" class="absolute right-3 top-3 accent-blue-600">
+                            <span class="text-sm font-bold">Line Graph</span>
+                            <span class="text-[10px] text-slate-500">Linear Trends</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 mt-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Data Story Insights</span>
+                    <p id="data-story" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
+                        Loading core metrics data stories supporting executive decision-making vectors...
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-slate-100 dark:border-slate-800">
+                <button id="transform-btn" class="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/20 transition-all duration-200 flex items-center justify-center gap-2">
+                    <i data-lucide="refresh-cw" class="w-5 h-5"></i> Transform & Plot Data
+                </button>
+            </div>
+        </div>
+
+        <div class="lg:col-span-2 flex flex-col gap-6">
+            
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-md flex-grow flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="pie-chart" class="w-5 h-5 text-cyan-500"></i>
+                            <h2 class="text-lg font-bold" id="workspace-title">Visual Analytics Dashboard</h2>
+                        </div>
+                        <div class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Matplotlib Engine Simulation</div>
+                    </div>
+                    
+                    <div class="relative min-h-[300px] w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-center justify-center">
+                        <canvas id="metrics-canvas"></canvas>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 mt-6 border-t border-slate-100 dark:border-slate-800 pt-4">
+                    <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
+                        <span class="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Variance Score ($\sigma^2$)</span>
+                        <span class="text-sm font-extrabold text-slate-800 dark:text-slate-200" id="stat-variance">0.0412</span>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
+                        <span class="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Aggregation Type</span>
+                        <span class="text-sm font-extrabold text-slate-800 dark:text-slate-200">Sum/Mean</span>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
+                        <span class="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Data Vectors</span>
+                        <span class="text-sm font-extrabold text-blue-600 dark:text-blue-400">6 Formats</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer class="text-center py-4 text-xs text-slate-500 font-medium border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+        AuraMetrics AI Simulation Lab • Developed for CodeAlpha Core Evaluations
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        // Elements Mapping
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const transformBtn = document.getElementById('transform-btn');
+        const datasetSelect = document.getElementById('dataset-select');
+        const dataStory = document.getElementById('data-story');
+        const workspaceTitle = document.getElementById('workspace-title');
+        
+        const barLabel = document.getElementById('bar-label');
+        const lineLabel = document.getElementById('line-label');
+        const canvasCtx = document.getElementById('metrics-canvas').getContext('2d');
+        const statVariance = document.getElementById('stat-variance');
+
+        let activeChartInstance = null;
+
+        // Structured Mock Datasets matching task demands
+        const datasets = {
+            'q3-sales': {
+                title: 'Corporate Q3 Revenue Distribution ($)',
+                labels: ['Jul 2026', 'Aug 2026', 'Sep 2026', 'Oct 2026', 'Nov 2026', 'Dec 2026'],
+                data: [12000, 19000, 3000, 5000, 22000, 33000],
+                story: 'Revenue vectors indicate sharp spikes post-August integration modules, driving a 45% expansion across target enterprise market segments.',
+                variance: '1.2405'
+            },
+            'user-growth': {
+                title: 'SaaS Platform Monthly Active Users (MAU)',
+                labels: ['Jul 2026', 'Aug 2026', 'Sep 2026', 'Oct 2026', 'Nov 2026', 'Dec 2026'],
+                data: [2500, 4100, 5600, 8900, 12400, 18100],
+                story: 'User aggregation curves exhibit non-linear compounding acceleration due to product virality optimizations implemented in late Q3.',
+                variance: '0.8874'
+            },
+            'conversion': {
+                title: 'Customer Acquisition Funnel Efficiency (%)',
+                labels: ['Impressions', 'Clicks', 'Signups', 'Trial Opt-in', 'Payment Method', 'Premium Conversion'],
+                data: [100, 68, 42, 28, 14, 4.2],
+                story: 'Funnel drop-off vectors identify deep transactional resistance points between the Trial Opt-In and Payment Method interfaces.',
+                variance: '2.1085'
+            }
+        };
+
+        // UI Controls Architecture Switch Feedbacks
+        document.querySelectorAll('input[name="chart-type"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.value === 'bar') {
+                    barLabel.className = "border-2 border-blue-500 bg-blue-50/50 dark:bg-blue-500/10 p-3 rounded-xl cursor-pointer flex flex-col gap-1 items-start relative overflow-hidden";
+                    lineLabel.className = "border border-slate-200 dark:border-slate-800 p-3 rounded-xl cursor-pointer flex flex-col gap-1 items-start relative overflow-hidden";
+                } else {
+                    lineLabel.className = "border-2 border-blue-500 bg-blue-50/50 dark:bg-blue-500/10 p-3 rounded-xl cursor-pointer flex flex-col gap-1 items-start relative overflow-hidden";
+                    barLabel.className = "border border-slate-200 dark:border-slate-800 p-3 rounded-xl cursor-pointer flex flex-col gap-1 items-start relative overflow-hidden";
+                }
+                renderChartPipeline();
+            });
+        });
+
+        // Dynamic Chart Transformation Routing Function
+        function renderChartPipeline() {
+            const currentSelection = datasetSelect.value;
+            const activeDataObj = datasets[currentSelection];
+            const selectedChartType = document.querySelector('input[name="chart-type"]:checked').value;
+
+            // Sync Static Meta Labels
+            workspaceTitle.textContent = activeDataObj.title;
+            dataStory.textContent = activeDataObj.story;
+            statVariance.textContent = activeDataObj.variance;
+
+            // Erase historical data graphs instances before creating new charts
+            if (activeChartInstance) {
+                activeChartInstance.destroy();
+            }
+
+            const isDark = document.documentElement.classList.contains('dark');
+
+            // Generate clean ChartJS plotting model arrays
+            activeChartInstance = new Chart(canvasCtx, {
+                type: selectedChartType,
+                data: {
+                    labels: activeDataObj.labels,
+                    datasets: [{
+                        label: 'Aggregated Data Metrics',
+                        data: activeDataObj.data,
+                        backgroundColor: selectedChartType === 'line' ? 'rgba(59, 130, 246, 0.1)' : 'rgba(59, 130, 246, 0.85)',
+                        borderColor: '#2563eb',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)' },
+                            ticks: { color: isDark ? '#94a3b8' : '#64748b', font: { family: 'Plus Jakarta Sans' } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: isDark ? '#94a3b8' : '#64748b', font: { family: 'Plus Jakarta Sans' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Trigger transformations on demand
+        transformBtn.addEventListener('click', () => {
+            transformBtn.disabled = true;
+            transformBtn.innerHTML = `<svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Compiling Data Visuals...`;
+            
+            setTimeout(() => {
+                renderChartPipeline();
+                transformBtn.disabled = false;
+                transformBtn.innerHTML = `<i data-lucide="refresh-cw" class="w-5 h-5"></i> Transform & Plot Data`;
+                lucide.createIcons();
+            }, 800);
+        });
+
+        // Theme Toggle Engine Layer (Light/Dark Switcher)
+        themeToggle.addEventListener('click', () => {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.add('light');
+                themeIcon.setAttribute('data-lucide', 'moon');
+                themeIcon.className = "w-5 h-5 text-indigo-600";
+            } else {
+                document.documentElement.classList.remove('light');
+                document.documentElement.classList.add('dark');
+                themeIcon.setAttribute('data-lucide', 'sun');
+                themeIcon.className = "w-5 h-5 text-amber-400";
+            }
+            lucide.createIcons();
+            renderChartPipeline(); // Re-render plot colors matching styles variables
+        });
+
+        // Initialize default parameters viewport load
+        window.onload = () => {
+            renderChartPipeline();
+        };
+    </script>
+</body>
+</html>
